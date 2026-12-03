@@ -1,0 +1,13 @@
+"test","status","seconds"
+"RCF even/odd folds, directions and explicit tail truncation","PASS",0.100000000000001
+"Neighbor deletion excludes entire adjacent blocks","PASS",0
+"Forward-only fitting and tuning use strictly earlier observations","PASS",0
+"Goldilocks population variance, tie and short-grid behavior","PASS",0
+"Seeded SVAR is identical; changed seeds change innovations","PASS",0.0599999999999987
+"Held-out labels cannot affect nuisance selection or prediction","PASS",0.0500000000000007
+"PLR score moment and first derivatives vanish at orthogonal oracle","PASS",0
+"HAC matches explicit Bartlett autocovariances","PASS",0
+"Residual OLS and fold aggregation recover known constant slope","PASS",0.0199999999999996
+"glmnet penalty objective and no predictor standardization","PASS",0
+"Quarterly leads and lags are calendar-valid in strict sample","PASS",0.0500000000000007
+"Strict LP has no overlap of main and auxiliary outcome windows","PASS",0.0200000000000031

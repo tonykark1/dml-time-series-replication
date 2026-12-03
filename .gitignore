@@ -1,0 +1,8 @@
+.library/
+.Rhistory
+.RData
+results/mc_cells/
+sources/official/__MACOSX/
+sources/official/
+sources/official.zip
+*.log

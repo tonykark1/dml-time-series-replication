@@ -1,0 +1,10 @@
+Package: dmlTimeSeriesReplication
+Type: Project
+Title: Audited R Replication of Double Machine Learning for Time Series
+Version: 0.1.0
+Authors@R: person("tonykark1", role = c("aut", "cre"))
+Description: Explicit R implementation and numerical audit of the official replication archive.
+License: MIT
+Encoding: UTF-8
+Imports: glmnet
+Suggests: renv
