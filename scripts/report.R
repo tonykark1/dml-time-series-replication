@@ -4,7 +4,7 @@ escape <- function(x) {
   x <- gsub("<","&lt;",x,fixed=TRUE); gsub(">","&gt;",x,fixed=TRUE)
 }
 table_html <- function(d,digits=4) {
-  cells <- lapply(d,function(x) if(is.numeric(x)) ifelse(is.na(x),"—",formatC(x,format="f",digits=digits)) else escape(x))
+  cells <- lapply(d,function(x) if(is.numeric(x)) ifelse(is.na(x)," - ",formatC(x,format="f",digits=digits)) else escape(x))
   m <- as.matrix(as.data.frame(cells,check.names=FALSE))
   paste0("<div class='table-wrap'><table><thead><tr>",paste0("<th>",escape(names(d)),"</th>",collapse=""),
     "</tr></thead><tbody>",paste(apply(m,1,function(r) paste0("<tr>",paste0("<td>",r,"</td>",collapse=""),"</tr>")),collapse=""),
@@ -48,7 +48,7 @@ model <- build_svar()
 strict_obj <- readRDS("results/fit_strict_GDP_K2020.rds")
 source_links <- "<a href='https://doi.org/10.1093/ectj/utag019'>Journal DOI</a> · <a href='https://arxiv.org/abs/2603.10999v2'>arXiv v2</a> · <a href='https://arxiv.org/src/2603.10999v1'>v1 supplement source</a> · <a href='https://zenodo.org/records/21030557'>Official code/data</a> · <a href='https://github.com/merwanroudane/tsdml/tree/7995bb05de41233fe4e847d002475df7a69f4ec2'>Pinned secondary reference</a>"
 html <- paste0("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>",
-"<title>DML for time series — R replication</title><style>",
+"<title>DML for time series - R replication</title><style>",
 "body{font:16px/1.6 Arial,sans-serif;color:#223744;background:#f2f5f7;margin:0}main{max-width:1120px;margin:32px auto;background:white;padding:44px 58px}h1{font-size:36px;line-height:1.2;margin:10px 0 20px;color:#14394e}h2{font-size:24px;margin:40px 0 12px}h3{font-size:18px}.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#176d9c}.lead{font-size:19px}.note{padding:16px 20px;border-left:4px solid #c66a27;background:#fff6ed}.stats{display:flex;gap:16px;margin:24px 0}.stat{background:#edf4f7;flex:1;padding:14px 18px}.stat b{display:block;font-size:27px;color:#176d9c}.stat span{font-size:13px}a{color:#176d9c}figure{margin:25px 0}img{width:100%;height:auto}figcaption{font-size:13px;color:#526874}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #dce5eb;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{background:#edf4f7}tbody tr:nth-child(even){background:#f8fafb}.table-wrap{overflow-x:auto}pre{padding:16px;background:#edf2f5;overflow-x:auto;font-size:13px}code{font-size:14px}footer{border-top:1px solid #dce5eb;margin-top:32px;padding-top:16px;font-size:13px;color:#526874}@media(max-width:700px){main{padding:24px 18px;margin:0}.stats{display:block}.stat{margin:8px 0}h1{font-size:29px}}@media print{body{background:white}main{margin:0;padding:0;max-width:none}figure,.table-wrap{break-inside:avoid}h2{break-after:avoid}}</style></head><body><main>",
 "<div class='eyebrow'>Research replication · R / glmnet · 12 September 2026</div><h1>Double Machine Learning<br>for Time Series</h1>",
 "<p class='lead'>An independently executed R replication of Ciganovic, D’Amario and Tancioni (2026), with an audit of numerical fidelity and temporal sampling.</p>",
