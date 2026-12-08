@@ -1,4 +1,4 @@
-# Double Machine Learning for Time Series — R replication and audit
+# Double Machine Learning for Time Series - R replication and audit
 
 This project implements and runs the main SVAR simulations and Italian macroprudential application in R. It is a **numerical replication with documented discrepancies, not an exact replication claim**. Start with [the discrepancy register](DISCREPANCIES.md), [the numerical checks](results/replication_check.csv) and the HTML report (`report.html`).
 
