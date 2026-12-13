@@ -46,7 +46,7 @@ Sys.setenv(DML_MC_REPS = "10000", DML_WORKERS = "6")
 source("scripts/run_all.R")
 ```
 
-Monte Carlo cells are checkpointed under `results/mc_cells/`. Re-running an identical configuration reuses its checkpoint. To force a fresh calculation without deleting anything, set `DML_FORCE_MC="true"`. Each cell filename identifies T, K, and the replication count. The runner also checks a code-and-data fingerprint before accepting a checkpoint. The 10-replication pilot and its runtime are retained separately. The first run needs network access to fetch the official archive (about 9 MB) from Zenodo.
+Monte Carlo cells are checkpointed under `results/mc_cells/`. Re-running an identical configuration reuses its checkpoint. To force a fresh calculation without deleting anything, set `DML_FORCE_MC="true"`. Each cell filename identifies T, K, and the replication count. Checkpoints are not invalidated automatically when code changes, so use `DML_FORCE_MC` after editing the simulation code. The 10-replication pilot and its runtime are retained separately. The first run needs network access to fetch the official archive (about 9 MB) from Zenodo.
 
 ## Structure
 

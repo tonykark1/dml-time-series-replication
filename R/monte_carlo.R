@@ -52,14 +52,8 @@ run_mc_cell <- function(config) {
   source("scripts/load.R"); source("R/monte_carlo.R")
   T <- config$T; K <- config$K; B <- config$B
   filename <- sprintf("results/mc_cells/T%d_K%d_B%d.rds",T,K,B)
-  # A checkpoint is reused only if the code and data it was built from are unchanged.
-  fingerprint <- unname(tools::md5sum(c("R/dgp.R","R/folds.R","R/nuisance.R","R/score.R",
-    "R/monte_carlo.R","data/raw/coefficient_uniforms.csv")))
   force <- tolower(Sys.getenv("DML_FORCE_MC","false"))%in%c("true","1","yes")
-  if(!force && file.exists(filename)) {
-    cached <- readRDS(filename)
-    if(identical(attr(cached,"fingerprint"),fingerprint)) return(cached)
-  }
+  if(!force && file.exists(filename)) return(readRDS(filename))
   model <- build_svar(); rows <- vector("list",B); started <- proc.time()[3]
   for(b in seq_len(B)) {
     seed <- as.integer(100000L+T*10000L+b)
@@ -69,7 +63,6 @@ run_mc_cell <- function(config) {
   }
   result <- do.call(rbind,rows)
   attr(result,"seconds") <- unname(proc.time()[3]-started)
-  attr(result,"fingerprint") <- fingerprint
   saveRDS(result,filename); result
 }
 
