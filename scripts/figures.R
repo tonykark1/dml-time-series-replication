@@ -31,7 +31,7 @@ for(mode in c("archive","strict")) {
 mc <- read.csv("results/simulation_summary.csv"); official <- read.csv("results/official_simulation_targets.csv")
 methods <- c("rcf_goldilocks","rcf_rmse","nlo_rmse"); colors <- c(blue,orange,green)
 start_png("figures/simulation_comparison.png",1700,1050)
-par(mfrow=c(2,4),mar=c(4.1,4,2.6,.8),oma=c(3,0,3,0))
+par(mfrow=c(2,4),mar=c(4.1,4,2.6,.8),oma=c(4.5,0,3,0))
 for(metric in c("bias_pct","coverage")) for(T0 in c(50,100,200,1000)) {
   z <- mc[mc$T==T0 & mc$method%in%methods,]
   values <- if(metric=="coverage") z[[metric]]*100 else z[[metric]]
@@ -48,8 +48,8 @@ for(metric in c("bias_pct","coverage")) for(T0 in c(50,100,200,1000)) {
   }
 }
 mtext("Monte Carlo comparison: new R runs (solid) and official targets (dashed)",outer=TRUE,line=1,font=2,cex=1.15)
-par(fig=c(0,1,0,.065),new=TRUE,mar=rep(0,4)); plot.new()
-legend("center",c("RCF / Goldilocks","RCF / RMSE","NLO / RMSE"),col=colors,lty=1,lwd=2,bty="n",horiz=TRUE)
+par(fig=c(0,1,0,1),oma=rep(0,4),mar=rep(0,4),new=TRUE); plot.new()
+legend("bottom",c("RCF / Goldilocks","RCF / RMSE","NLO / RMSE"),col=colors,lty=1,lwd=2,bty="n",horiz=TRUE,inset=.01)
 dev.off()
 
 ext <- mc[mc$K==6 & grepl("common_hac",mc$method),]
