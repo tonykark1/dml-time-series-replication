@@ -1,30 +1,45 @@
 # Double Machine Learning for Time Series - R replication and audit
 
-This project implements and runs the main SVAR simulations and Italian macroprudential application in R. It is a **numerical replication with documented discrepancies, not an exact replication claim**. Start with [the discrepancy register](DISCREPANCIES.md), [the numerical checks](results/replication_check.csv) and the HTML report (`report.html`).
+This project implements and runs the main SVAR simulations and Italian macroprudential application in R. It is a numerical replication with documented discrepancies, not an exact replication. Start with [the discrepancy register](DISCREPANCIES.md), [the numerical checks](results/replication_check.csv) and the HTML report (`report.html`).
 
 ## Main result
 
-- **Second stage reproduced exactly.** Fed the authors' saved nuisance residuals, the R score and HAC code reproduce every published Italian impulse-response coefficient and confidence bound to about 1e-15.
-- **Simulation checks.** With 1,000 draws per T/K setting, 411 of 450 comparisons matched numerically (4) or fell within 1.96 Monte Carlo standard errors (407). The remaining 39 exceeded that threshold. The 90 matched settings each contribute five related comparisons, including rounded and unrounded targets. See the [simulation summary](results/simulation_summary.csv) and [verification code](scripts/verify_snapshot.R).
-- **Remaining gaps are traced, not hidden.** Fresh first-stage Lasso fits differ because R's glmnet and scikit-learn stop at different tolerances. The register logs 15 discrepancies, including places where the paper and the official code disagree: how odd-K folds are fitted, the policy-variable position, the HAC bandwidth and the positional handling of the missing 2020–21 quarters. A calendar-aware, purged alternative is run alongside the archive-compatible estimates.
+Fed the authors' saved nuisance residuals, the R second stage (score, fold averaging and HAC variance) reproduces all 45 published Italian impulse-response coefficients and their 95% bounds to within 1e-14 (`results/archive_residual_replay.csv`). Re-estimating the first stage with glmnet instead of scikit-learn gives archive-compatible coefficients that differ from the published ones by at most 0.018 and by 0.002 at the median, in the paper's scaled units. For GDP the horizon-2 trough is -0.145 against the archive's -0.144. The remaining differences come from the two Lasso solvers' stopping rules. They are logged, together with the places where the paper and the official code disagree, in the 15-entry discrepancy register.
+
+In the SVAR simulations, run with 1,000 draws per T/K cell against the paper's 10,000, absolute bias lies within its own 95% Monte Carlo error of the archive value in 80 of the 90 method/T/K cells and coverage does so in 85 of 90. Eight of the ten bias misses are at T=50 with K between 8 and 10, where the R estimates are roughly 3 to 4.5 percentage points more biased than the archive. The tolerance ignores Monte Carlo error in the reference values, so this comparison is descriptive rather than a formal test. The comparison file is checked against the saved draws by [`scripts/verify_snapshot.R`](scripts/verify_snapshot.R), which also runs in CI. The table shows the K=6 cells (the archive reports only RCF/RMSE at T=1000).
+
+| T | Method | Abs. bias % (R) | Abs. bias % (archive) | Coverage % (R) | Coverage % (archive) |
+|---:|---|---:|---:|---:|---:|
+| 50 | RCF / Goldilocks | 7.4 | 6.1 | 88.5 | 87.8 |
+| 50 | RCF / RMSE | 8.8 | 7.8 | 88.2 | 87.3 |
+| 50 | NLO / RMSE | 8.4 | 7.9 | 80.8 | 79.9 |
+| 100 | RCF / Goldilocks | 2.7 | 4.0 | 90.2 | 90.3 |
+| 100 | RCF / RMSE | 3.9 | 5.2 | 89.2 | 90.0 |
+| 100 | NLO / RMSE | 4.1 | 5.4 | 87.9 | 87.7 |
+| 200 | RCF / Goldilocks | 1.7 | 2.2 | 93.8 | 92.8 |
+| 200 | RCF / RMSE | 2.0 | 2.6 | 93.5 | 92.5 |
+| 200 | NLO / RMSE | 1.9 | 2.7 | 92.9 | 91.5 |
+| 1000 | RCF / RMSE | 1.3 | 1.7 | 94.4 | 94.1 |
+
+The archive handles the missing 2020-21 quarters by row position. A calendar-aware, purged alternative is run alongside the archive-compatible estimates and changes the Italian estimates materially. It is a sensitivity analysis, not a replication target.
 
 The same estimator is applied to Greek data in the companion [Greek bank capital DML study](https://github.com/tonykark1/greece-bank-capital-dml).
 
-![Simulation comparison with the published tables](figures/simulation_comparison.png)
+![Simulation comparison with the official 10,000-draw summaries](figures/simulation_comparison.png)
 
 ## Citation and pinned sources
 
-Ciganovic, Milos, Federico D'Amario, and Massimiliano Tancioni (2026). “Double machine learning for time series.” *The Econometrics Journal*, advance article **utag019**, published 6 July 2026. DOI: [10.1093/ectj/utag019](https://doi.org/10.1093/ectj/utag019).
+Ciganovic, Milos, Federico D'Amario, and Massimiliano Tancioni (2026). “Double machine learning for time series.” *The Econometrics Journal*, advance article utag019, published 6 July 2026. DOI: [10.1093/ectj/utag019](https://doi.org/10.1093/ectj/utag019).
 
-The methodological reference is [arXiv:2603.10999v2](https://arxiv.org/abs/2603.10999v2), dated **8 July 2026** ([HTML](https://arxiv.org/html/2603.10999v2), [TeX source](https://arxiv.org/src/2603.10999v2)). arXiv sources are linked, not redistributed. The publisher's [article page](https://academic.oup.com/ectj/advance-article/doi/10.1093/ectj/utag019/8725747) confirms the citation, but full text/supplement access was restricted. The available [v1 TeX source](https://arxiv.org/src/2603.10999v1), dated **11 March 2026**, includes `supplementary.tex`. Its SVAR equations were checked. This older supplement is explicitly versioned and is not represented as the final journal supplement. The v2 source omits that supplementary file.
+The methodological reference is [arXiv:2603.10999v2](https://arxiv.org/abs/2603.10999v2), dated 8 July 2026 ([HTML](https://arxiv.org/html/2603.10999v2), [TeX source](https://arxiv.org/src/2603.10999v2)). arXiv sources are linked, not redistributed. The publisher's [article page](https://academic.oup.com/ectj/advance-article/doi/10.1093/ectj/utag019/8725747) confirms the citation, but full text/supplement access was restricted. The available [v1 TeX source](https://arxiv.org/src/2603.10999v1), dated 11 March 2026, includes `supplementary.tex`. Its SVAR equations were checked. This older supplement is explicitly versioned and is not represented as the final journal supplement. The v2 source omits that supplementary file.
 
-The primary executable/data reference is the authors' [Zenodo replication archive](https://zenodo.org/records/21030557), DOI [10.5281/zenodo.21030557](https://doi.org/10.5281/zenodo.21030557), deposited **29 June 2026**. Filename: `3-replication-package.zip`. Verified MD5: `998ec4f7e5362229536e8cbd88adb466`. It is published under CC BY 4.0. `scripts/fetch_official.R` downloads it on first run, checks the MD5 and extracts it to `sources/official/`, which is not committed. The empirical input `data/raw/data_macroprudential.csv` is the archive's dataset, redistributed under the same licence.
+The primary executable/data reference is the authors' [Zenodo replication archive](https://zenodo.org/records/21030557), DOI [10.5281/zenodo.21030557](https://doi.org/10.5281/zenodo.21030557), deposited 29 June 2026. Filename: `3-replication-package.zip`. Verified MD5: `998ec4f7e5362229536e8cbd88adb466`. It is published under CC BY 4.0. `scripts/fetch_official.R` downloads it on first run, checks the MD5 and extracts it to `sources/official/`, which is not committed. The empirical input `data/raw/data_macroprudential.csv` is the archive's dataset, redistributed under the same licence.
 
-Secondary reference only: [merwanroudane/tsdml](https://github.com/merwanroudane/tsdml/tree/7995bb05de41233fe4e847d002475df7a69f4ec2), commit **7995bb05de41233fe4e847d002475df7a69f4ec2**, 28 July 2026. Its fold/calibration source and empirical validation tests were inspected. The MIT-licensed excerpts are kept under `sources/tsdml_*` for reference. Its dataset SHA-256 equals the Zenodo dataset: `b96cec8af4b0f3e666765ea387b5d843f2f5ee1ef5ae6ec3d2d54372c47d4738`. No Python estimator or Python simulation is called by this R project.
+Secondary reference only: [merwanroudane/tsdml](https://github.com/merwanroudane/tsdml/tree/7995bb05de41233fe4e847d002475df7a69f4ec2), commit 7995bb05de41233fe4e847d002475df7a69f4ec2, 28 July 2026. Its fold/calibration source and empirical validation tests were inspected. The MIT-licensed excerpts are kept under `sources/tsdml_*` for reference. Its dataset SHA-256 equals the Zenodo dataset: `b96cec8af4b0f3e666765ea387b5d843f2f5ee1ef5ae6ec3d2d54372c47d4738`. No Python estimator or Python simulation is called by this R project.
 
 ## Run from a clean R session
 
-Use R **4.6.1**, the version recorded in `renv.lock`. Set the working directory to this folder, then:
+Use R 4.6.1, the version recorded in `renv.lock`. Set the working directory to this folder, then:
 
 ```r
 source("scripts/bootstrap.R")       # Restore the pinned project-local library
@@ -39,7 +54,7 @@ Rscript --vanilla scripts/bootstrap.R
 Rscript --vanilla scripts/run_all.R
 ```
 
-`run_all.R` defaults to 1,000 replications per T/K cell and six workers. To run the full paper count:
+`run_all.R` defaults to 1,000 replications per T/K cell and six workers. On the machine used for the committed run the empirical estimation and tests take under a minute and the Monte Carlo about 14 minutes. To run the full paper count:
 
 ```r
 Sys.setenv(DML_MC_REPS = "10000", DML_WORKERS = "6")
@@ -68,19 +83,19 @@ The explicit PLR score is `(d - m(X)) * (y - ell(X) - theta * (d - m(X)))`, wher
 
 RCF splits chronologically into K equal blocks, discards the tail remainder, and fits on the larger auxiliary side. Right-hand training rows are reversed. With odd K, the archive fits each side separately and averages predictions. `odd="pooled"` implements the paper's union wording. A preliminary validation block lies inside the auxiliary sample, adjacent to the main block, and is excluded from the tuning fit. Neither tuning nor fitting uses main-block labels. After selection, the nuisance is refitted on the auxiliary sample.
 
-Goldilocks uses an increasing penalty grid, S=3 adjacent penalties, **population** variance of their RMSEs, and the sum of min–max-normalized local variance and mean RMSE. It selects the lowest-RMSE penalty in the lowest-scoring window. Outcome and policy are tuned separately by fold. `glmnet` uses its Gaussian Lasso objective with `standardize=FALSE`. No full-sample scaling is performed. Empirical nuisances include an intercept. Simulation nuisances do not. Current `glmnet` control uses a tight convergence threshold of 1e-12 and up to one million passes. This differs from scikit-learn's stopping convention and does not promise identical finite-tolerance coefficients.
+Goldilocks uses an increasing penalty grid, S=3 adjacent penalties, population variance of their RMSEs, and the sum of min–max-normalized local variance and mean RMSE. It selects the lowest-RMSE penalty in the lowest-scoring window. Outcome and policy are tuned separately by fold. `glmnet` uses its Gaussian Lasso objective with `standardize=FALSE`. No full-sample scaling is performed. Empirical nuisances include an intercept. Simulation nuisances do not. Current `glmnet` control uses a tight convergence threshold of 1e-12 and up to one million passes. This differs from scikit-learn's stopping convention and does not promise identical finite-tolerance coefficients.
 
 The archive-compatible HAC computes a centered, time-ordered stacked score, Bartlett autocovariances with denominator `n-K`, and a global residual-treatment Jacobian. The simulation archive uses `floor(n^(1/4))` in the final RCF variance despite the paper's m=1 statement. Empirical LP and common-HAC extension runs use `m=min(h+1,24)`. The archived NLO comparison instead averages fold-specific HAC variances. Both conventions are explicit in `R/score.R`. A fold-intercept finite-sample convention is preserved for reproduction. It should not be mistaken for an independent proof of inference validity.
 
 ## Simulation specification and execution
 
-The full grid is **p=100 controls**, **T={50,100,200,1000}**, **K=4,...,12**. The archive's `n=100` interface actually constructs a 51-variable SVAR and augments it with one lag, leaving 100 controls after removing outcome and treatment. Its remapping places the misspecified policy at position 2, not the middle of the 51-variable ordering. We preserve and flag this. The outcome is position 51. The code also supports the correctly specified ordering (policy position 50) but that is not substituted into the benchmark.
+The full grid is p=100 controls, T={50,100,200,1000}, K=4,...,12. The archive's `n=100` interface actually constructs a 51-variable SVAR and augments it with one lag, leaving 100 controls after removing outcome and treatment. Its remapping places the misspecified policy at position 2, not the middle of the 51-variable ordering. We preserve and flag this. The outcome is position 51. The code also supports the correctly specified ordering (policy position 50) but that is not substituted into the benchmark.
 
-The banded asymmetric Phi matrix uses bandwidth 6, strength .12, decay powers 1 and 1.8, above-diagonal factor .6, heterogeneity Uniform(.8,1.2), threshold 1e-4, and spectral-radius cap .95. P has unit diagonal and lower-triangular entries `.7/(1+distance^2)` times Uniform(.4,1.6), with the target entry fixed to .5. Burn-in is 300. Gaussian shocks are generated in R. A small bundled uniform-draw fixture preserves the authors' PCG64-seeded **fixed coefficient matrices** (seeds 123 and 124). The fixture was exported once with NumPy 2.3.5. All matrix construction, recursive simulation, estimation, and inference are R. Fixture provenance is saved. NumPy is not a runtime dependency.
+The banded asymmetric Phi matrix uses bandwidth 6, strength .12, decay powers 1 and 1.8, above-diagonal factor .6, heterogeneity Uniform(.8,1.2), threshold 1e-4, and spectral-radius cap .95. P has unit diagonal and lower-triangular entries `.7/(1+distance^2)` times Uniform(.4,1.6), with the target entry fixed to .5. Burn-in is 300. Gaussian shocks are generated in R. A small bundled uniform-draw fixture preserves the authors' PCG64-seeded fixed coefficient matrices (seeds 123 and 124). The fixture was exported once with NumPy 2.3.5. All matrix construction, recursive simulation, estimation, and inference are R. Fixture provenance is saved. NumPy is not a runtime dependency.
 
 The simulation Lasso grid is exactly ten equally spaced penalties from .1 to 1. The full paper's 100-penalty empirical grid is not incorrectly substituted into the simulation. The official runner uses RCF calibration even for NLO. The archive-compatible comparison retains this convention. The 1,000-replication run uses a reproducible R Mersenne-Twister stream, with seed `100000 + 10000*T + replication`, common across K/methods. These are independent Monte Carlo draws, not the authors' exact NumPy shock streams. Seed schedule and MC count are the declared execution deviations. DGP coefficients/distributions and grids are preserved.
 
-The ten-replication pilot took 8.43 seconds on six workers (35 summed cell seconds), implying approximately 1.6–2.3 hours for 10,000 across this expanded grid. The delivered run uses 1,000 per cell as the practical bounded run. Actual full-run time is in `results/simulation_runtime.csv`. All T/K cells are completed. No failed replications are silently omitted. Bias is relative to the .5 structural benchmark as in the paper. The misspecified PLR need not target that structural effect exactly. The deterministic population projection target is also recorded in the report.
+The ten-replication pilot took 8.43 seconds on six workers (35 summed cell seconds), implying approximately 1.6–2.3 hours for 10,000 across this expanded grid. The delivered run uses 1,000 per cell as the practical bounded run. The 1,000-replication run took 13.5 minutes of wall time on six workers (3,733 summed cell seconds, `results/simulation_runtime.csv`). All T/K cells are completed. No failed replications are silently omitted. Bias is relative to the .5 structural benchmark as in the paper. The misspecified PLR need not target that structural effect exactly. The deterministic population projection target is also recorded in the report.
 
 ## Italian application and temporal audit
 
@@ -88,7 +103,7 @@ The official transformed-data input is used, including its upstream seasonal adj
 
 Penalties are calibrated at h=0 and reused across horizons, with outcome nuisance coefficients refitted at every horizon. Cumulative responses regress the sum of horizon residuals on the policy residual. Standard errors therefore include cross-horizon dependence through the cumulative score. Confidence intervals are 95%. The archive uses a t critical value with n-2 degrees of freedom when n<100. Scale all IRFs by `.5/(capital_h0-RWA_h0)`. Spread gets an additional factor 100 to basis points. Scale SEs by the same positive factor. This treats the estimated normalization factor as fixed, matching the archive.
 
-The archive's CSV omits 2020Q1–2021Q4, then differences and constructs lags/leads by row position. `empirical_archive.csv` deliberately diagnoses that convention and is **not a calendar-safe result**. `empirical_strict.csv` instead reindexes quarterly before transforming, drops windows with unavailable quarters, and excludes auxiliary observations whose full outcome windows overlap a main outcome window. It retains 42 observations. It is a sensitivity analysis changing both calendar handling and purging. It is not an isolated estimate of either change. These RCF estimates are retrospective. The input data include interpolation and full-sample adjustment, so neither branch is a vintage-data trading backtest. The forward-only simulation comparison is the explicitly past-only design.
+The archive's CSV omits 2020Q1–2021Q4, then differences and constructs lags/leads by row position. `empirical_archive.csv` deliberately diagnoses that convention and is not a calendar-safe result. `empirical_strict.csv` instead reindexes quarterly before transforming, drops windows with unavailable quarters, and excludes auxiliary observations whose full outcome windows overlap a main outcome window. It retains 42 observations. It is a sensitivity analysis changing both calendar handling and purging. It is not an isolated estimate of either change. These RCF estimates are retrospective. The input data include interpolation and full-sample adjustment, so neither branch is a vintage-data trading backtest. The forward-only simulation comparison is the explicitly past-only design.
 
 ## Checks and portfolio extension
 
