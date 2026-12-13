@@ -1,6 +1,6 @@
 from pathlib import Path
 import numpy as np
-p=Path('outputs/dml_time_series_replication/data/raw/coefficient_uniforms.csv')
+p=Path(__file__).resolve().parents[1]/'data'/'raw'/'coefficient_uniforms.csv'
 n=51
 count=sum(min(n,j+7)-max(0,j-6) for j in range(n))
 a=np.random.default_rng(123).random(count)
