@@ -1,4 +1,6 @@
 source("scripts/load.R")
+source("scripts/verify_snapshot.R")
+verified <- verify_snapshot()
 escape <- function(x) {
   x <- gsub("&","&amp;",as.character(x),fixed=TRUE)
   x <- gsub("<","&lt;",x,fixed=TRUE); gsub(">","&gt;",x,fixed=TRUE)
@@ -78,11 +80,10 @@ figure("figures/simulation_comparison.png","Recreated main simulation comparison
 figure("figures/extension.png","Extension at T=100. Whiskers measure Monte Carlo error, not an individual estimate’s confidence interval. Smaller retained samples can change both bias and precision."),
 table_html(ext_table,3),
 "<details><summary>Paired differences relative to RCF / Goldilocks, T=100</summary>",table_html(paired_table,4),"</details>",
-"<h2>5. Validation and discrepancies</h2><p>The numerical check file contains ",nrow(checks)," comparisons: all empirical coefficients/bounds for both branches and every key Table 1/2 target, including rounded paper values and unrounded archive summaries. Tests cover fold geometry, temporal direction, held-out-label exclusion, Goldilocks selection, score orthogonality at a constructed oracle, HAC algebra, seeded simulations, and calendar/window integrity.</p>",
+"<h2>5. Validation and discrepancies</h2><p>Of the ",verified$total," simulation comparisons, ",verified$n," matched numerically or fell within 1.96 Monte Carlo standard errors. Rounded and unrounded comparisons share the same draws. The numerical check file contains ",nrow(checks)," comparisons: all empirical coefficients/bounds for both branches and every key Table 1/2 target, including rounded paper values and unrounded archive summaries. Tests cover fold geometry, temporal direction, held-out-label exclusion, Goldilocks selection, score orthogonality at a constructed oracle, HAC algebra, seeded simulations, and calendar/window integrity.</p>",
 "<p>Material source differences are documented rather than resolved by guessing: odd-K union versus separate fits; the remapped policy position (second rather than middle); simulation HAC bandwidth; NLO variance aggregation and tuning; default fold intercepts; omitted-quarter handling; LP horizon overlap; solver tolerances; and independent Monte Carlo shock streams. Disjoint indices do not prove conditional stability or reversibility. The archive-compatible branch preserves problematic timing only for an explicitly labelled numerical audit.</p>",
 "<h2>6. Reproduce and inspect</h2><p>From a clean R 4.6.1 session with this folder as the working directory:</p><pre>source(\"scripts/bootstrap.R\")\nSys.setenv(DML_MC_REPS=\"1000\", DML_WORKERS=\"6\")\nsource(\"scripts/run_all.R\")</pre>",
 "<p>Use <code>DML_MC_REPS=\"10000\"</code> for the full paper count and <code>DML_FORCE_MC=\"true\"</code> to recompute existing cells. See <a href='README.md'>README</a>, <a href='DISCREPANCIES.md'>discrepancy register</a>, <a href='results/replication_check.csv'>numerical checks</a>, <a href='results/extension_paired.csv'>paired extension</a>, and <a href='results/tests.csv'>test results</a>.</p>",
-"<p><b>CV description:</b> Built an audited R implementation of time-series double machine learning with Lasso, reverse cross-fitting, Goldilocks tuning and HAC inference; reproduced Italian macroprudential impulse responses and compared temporal sampling designs through paired Monte Carlo simulations.</p>",
 "<footer>All fresh estimation and simulation runs use R. Official archived outputs are comparison targets or explicitly labelled validation fixtures. Generated ",format(Sys.time(),tz="UTC",usetz=TRUE),".</footer></main></body></html>")
 writeLines(html,"report.html",useBytes=TRUE)
 cat("Rendered standalone report.html\n")

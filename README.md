@@ -5,7 +5,7 @@ This project implements and runs the main SVAR simulations and Italian macroprud
 ## Main result
 
 - **Second stage reproduced exactly.** Fed the authors' saved nuisance residuals, the R score and HAC code reproduce every published Italian impulse-response coefficient and confidence bound to about 1e-15.
-- **Simulations largely reproduced.** 379 of 450 bias and coverage cells (84%) fall within their own 95% Monte Carlo error of the paper's tables, with 1,000 draws per T/K cell against the paper's 10,000.
+- **Simulation checks.** With 1,000 draws per T/K setting, 411 of 450 comparisons matched numerically (4) or fell within 1.96 Monte Carlo standard errors (407). The remaining 39 exceeded that threshold. The 90 matched settings each contribute five related comparisons, including rounded and unrounded targets. See the [simulation summary](results/simulation_summary.csv) and [verification code](scripts/verify_snapshot.R).
 - **Remaining gaps are traced, not hidden.** Fresh first-stage Lasso fits differ because R's glmnet and scikit-learn stop at different tolerances. The register logs 15 discrepancies, including places where the paper and the official code disagree: how odd-K folds are fitted, the policy-variable position, the HAC bandwidth and the positional handling of the missing 2020–21 quarters. A calendar-aware, purged alternative is run alongside the archive-compatible estimates.
 
 The same estimator is applied to Greek data in the companion [Greek bank capital DML study](https://github.com/tonykark1/greece-bank-capital-dml).
