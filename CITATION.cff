@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this replication, please cite it as below, together with the original article."
+title: "Double Machine Learning for Time Series: R replication and audit"
+type: software
+authors:
+  - family-names: Karkantzelis
+    given-names: Antonios
+version: 0.1.0
+date-released: 2026-12-15
+license: MIT
+repository-code: "https://github.com/tonykark1/dml-time-series-replication"
+keywords: [double machine learning, time series, replication, local projections]
+references:
+  - type: article
+    title: "Double machine learning for time series"
+    authors:
+      - family-names: Ciganovic
+        given-names: Milos
+      - family-names: D'Amario
+        given-names: Federico
+      - family-names: Tancioni
+        given-names: Massimiliano
+    journal: "The Econometrics Journal"
+    year: 2026
+    doi: 10.1093/ectj/utag019

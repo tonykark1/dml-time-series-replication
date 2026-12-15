@@ -1,5 +1,7 @@
 # Double Machine Learning for Time Series - R replication and audit
 
+[![tests](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/tests.yml/badge.svg)](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/tests.yml) [![verify](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/verify.yml/badge.svg)](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/verify.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tonykark1/dml-time-series-replication/badges/coverage.json)](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/tests.yml)
+
 This project implements and runs the main SVAR simulations and Italian macroprudential application in R. It is a numerical replication with documented discrepancies, not an exact replication. Start with [the discrepancy register](DISCREPANCIES.md), [the numerical checks](results/replication_check.csv) and the HTML report (`report.html`).
 
 ## Main result
@@ -26,6 +28,42 @@ The archive handles the missing 2020-21 quarters by row position. A calendar-awa
 The same estimator is applied to Greek data in the companion [Greek bank capital DML study](https://github.com/tonykark1/greece-bank-capital-dml).
 
 ![Simulation comparison with the official 10,000-draw summaries](figures/simulation_comparison.png)
+
+## Quick start
+
+The estimator runs on one simulated draw from the archive's SVAR design in about a second, with only `glmnet` installed. From the repository root:
+
+```r
+for (f in c("folds", "nuisance", "score", "dgp")) source(file.path("R", paste0(f, ".R")))
+
+dat <- simulate_svar(T = 200, seed = 1)      # archive SVAR design, true effect 0.5
+fit <- fit_dml(dat$X, dat$y, dat$d, K = 6)   # reverse cross-fitting, Goldilocks tuning
+z <- fit$result
+ci <- z$theta + c(-1, 1) * qnorm(0.975) * z$se
+cat(sprintf("theta = %.3f, SE = %.3f, 95%% CI [%.3f, %.3f], n = %d\n",
+            z$theta, z$se, ci[1], ci[2], z$n))
+```
+
+```text
+theta = 0.612, SE = 0.084, 95% CI [0.448, 0.777], n = 198
+```
+
+One draw says little on its own. The simulation tables above average 1,000 such draws per cell.
+
+## Validation findings
+
+Scope: an independent R replication of a published estimator and its Italian application, for research use. Discrepancies are detailed in [DISCREPANCIES.md](DISCREPANCIES.md).
+
+| ID | Area | Finding | Severity | Status | Evidence |
+|---|---|---|---|---|---|
+| F1 | Simulation reporting | The published comparison tables were built from a 10-replication pilot and counted each cell up to three times. | High | Fixed. Rebuilt from the 1,000-draw run and checked in CI. | [`scripts/verify_snapshot.R`](scripts/verify_snapshot.R), `results/replication_check.csv` |
+| F2 | Data timing | The archive drops 2020Q1-2021Q4 and then lags and leads by row position, which pairs non-adjacent quarters. | High | Mitigated. A calendar-aware, purged alternative is reported as a sensitivity analysis. | Test "Quarterly leads and lags are calendar-valid in strict sample" |
+| F3 | Local projections | Outcome windows of adjacent training origins can overlap held-out windows. | Medium | Mitigated. The strict variant excludes overlapping windows from fitting and tuning. | Test "Strict LP has no overlap of main and auxiliary outcome windows" |
+| F4 | Paper vs code | For odd K, the paper pools the auxiliary sample, while the archive fits each side separately. | Medium | Mitigated. The archive default is used, with an `odd = "pooled"` option. | [DISCREPANCIES.md](DISCREPANCIES.md) |
+| F5 | Paper vs code | The paper states HAC bandwidth m = 1 for the simulations, while the archive code uses floor(n^0.25). | Medium | Mitigated. Both are reported. | [DISCREPANCIES.md](DISCREPANCIES.md) |
+| F6 | Simulation agreement | 10 of 90 bias cells fall outside Monte Carlo error, mostly at T = 50 with K from 8 to 10. The run uses 1,000 draws against the paper's 10,000. | Medium | Open, accepted. Reported per cell. | [Main result](#main-result) |
+| F7 | First stage | glmnet and scikit-learn Lasso stop differently, so fresh coefficients differ by up to 0.018. | Low | Open, accepted. On the authors' residuals the second stage matches to within 1e-14. | `results/archive_residual_replay.csv` |
+| F8 | Documentation | The README described a forced Monte Carlo rerun switch that did not exist. | Low | Fixed. `DML_FORCE_MC` is implemented. | [`R/monte_carlo.R`](R/monte_carlo.R) |
 
 ## Citation and pinned sources
 

@@ -6,3 +6,6 @@ sources/official/__MACOSX/
 sources/official/
 sources/official.zip
 *.log
+
+# Coverage
+coverage-pct.txt
