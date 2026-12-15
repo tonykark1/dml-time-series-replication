@@ -9,3 +9,4 @@ First tagged release of the R replication and audit of Ciganovic, D'Amario and T
 - The uniform-fixture exporter writes to `data/raw`.
 - The simulation figure legend no longer overlaps the axis labels, and the report has no hard-coded date.
 - The README has a quick start on one simulated draw and a validation findings table, and CI reports test coverage.
+- The README opens with a model card, and the Italian GDP first stage is cross-checked against scikit-learn (`scripts/crosscheck/`).

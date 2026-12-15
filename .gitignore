@@ -9,3 +9,6 @@ sources/official.zip
 
 # Coverage
 coverage-pct.txt
+
+# Cross-check scratch files
+scripts/crosscheck/tmp/

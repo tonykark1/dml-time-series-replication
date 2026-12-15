@@ -4,6 +4,19 @@
 
 This project implements and runs the main SVAR simulations and Italian macroprudential application in R. It is a numerical replication with documented discrepancies, not an exact replication. Start with [the discrepancy register](DISCREPANCIES.md), [the numerical checks](results/replication_check.csv) and the HTML report (`report.html`).
 
+## Model card
+
+| | |
+|---|---|
+| Purpose | An independent R replication of the time-series double machine learning estimator (reverse cross-fitting, Goldilocks tuning, HAC inference): its SVAR simulations and its Italian macroprudential application. |
+| Intended use | Checking and reusing the estimator in R, with every gap between paper, archive code and replication logged. |
+| Not for | Causal policy conclusions about Italian bank capital. The calendar-aware sensitivity changes the estimates materially. |
+| Data | The authors' Zenodo replication package (Italian quarterly macro-financial panel) and simulated SVAR draws. |
+| Key assumptions | Lasso nuisances on the archive's penalty grid; archive row-position handling of the missing 2020-21 quarters as the replication target; 1,000 Monte Carlo draws per cell. |
+| Known weaknesses | 10 of 90 simulation bias cells fall outside Monte Carlo error; glmnet and scikit-learn stop differently; paper and code disagree in places (findings F2-F7). |
+| Headline metrics | Second stage matches all 45 published Italian coefficients to 1e-14 on the authors' residuals; fresh glmnet coefficients within 0.018 (scaled); simulation bias within Monte Carlo error in 80 of 90 cells. |
+| Cross-check | scikit-learn with the archive's settings reproduces all nine published GDP coefficients to 1.7e-13. See [Independent cross-check](#independent-cross-check). |
+
 ## Main result
 
 Fed the authors' saved nuisance residuals, the R second stage (score, fold averaging and HAC variance) reproduces all 45 published Italian impulse-response coefficients and their 95% bounds to within 1e-14 (`results/archive_residual_replay.csv`). Re-estimating the first stage with glmnet instead of scikit-learn gives archive-compatible coefficients that differ from the published ones by at most 0.018 and by 0.002 at the median, in the paper's scaled units. For GDP the horizon-2 trough is -0.145 against the archive's -0.144. The remaining differences come from the two Lasso solvers' stopping rules. They are logged, together with the places where the paper and the official code disagree, in the 15-entry discrepancy register.
@@ -64,6 +77,26 @@ Scope: an independent R replication of a published estimator and its Italian app
 | F6 | Simulation agreement | 10 of 90 bias cells fall outside Monte Carlo error, mostly at T = 50 with K from 8 to 10. The run uses 1,000 draws against the paper's 10,000. | Medium | Open, accepted. Reported per cell. | [Main result](#main-result) |
 | F7 | First stage | glmnet and scikit-learn Lasso stop differently, so fresh coefficients differ by up to 0.018. | Low | Open, accepted. On the authors' residuals the second stage matches to within 1e-14. | `results/archive_residual_replay.csv` |
 | F8 | Documentation | The README described a forced Monte Carlo rerun switch that did not exist. | Low | Fixed. `DML_FORCE_MC` is implemented. | [`R/monte_carlo.R`](R/monte_carlo.R) |
+| F9 | First stage | F7 attributed the fresh-coefficient gap to the solvers' stopping rules. The GDP first stage was rerun with scikit-learn on the same folds and penalty grid to test this. | Info | Verified. With the archive's settings (default tol, max_iter = 100000) scikit-learn reproduces all nine published GDP coefficients to 1.7e-13. With a tight tolerance it lands within 0.0035 of glmnet instead. | `results/crosscheck_sklearn_gdp.csv` |
+
+## Independent cross-check
+
+The Italian GDP first stage was rerun in Python with scikit-learn's `Lasso`, the solver of the original archive, using this repo's archive-mode folds, penalty grid and Goldilocks rule. Only the nuisance solver changes:
+
+```sh
+Rscript --vanilla scripts/crosscheck/export_gdp.R
+python scripts/crosscheck/gdp_sklearn.py      # needs numpy, pandas and scikit-learn; about 30 seconds
+```
+
+Raw (unnormalized) GDP impulse-response coefficients at horizons 0-8:
+
+| First-stage solver | Largest difference from the published coefficients |
+|---|---:|
+| scikit-learn, archive settings (default `tol`, `max_iter = 100000`) | 1.7e-13 |
+| scikit-learn, tight tolerance (`tol = 1e-10`) | 0.164 (horizon 8) |
+| glmnet, tight tolerance (this repo) | 0.161 (horizon 8) |
+
+At horizon 2 the published value is -2.2898 against -2.3049 for both tight solvers. The two tightly converged solvers agree with each other to within 0.0035. The archive's loose default tolerance reproduces the published numbers exactly. This confirms that the gap in F7 comes from where the solver stops, not from the estimator. Run with scikit-learn 1.10.0.
 
 ## Citation and pinned sources
 
