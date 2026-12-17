@@ -12,9 +12,9 @@ This project implements and runs the main SVAR simulations and Italian macroprud
 | Intended use | Checking and reusing the estimator in R, with every gap between paper, archive code and replication logged. |
 | Not for | Causal policy conclusions about Italian bank capital. The calendar-aware sensitivity changes the estimates materially. |
 | Data | The authors' Zenodo replication package (Italian quarterly macro-financial panel) and simulated SVAR draws. |
-| Key assumptions | Lasso nuisances on the archive's penalty grid; archive row-position handling of the missing 2020-21 quarters as the replication target; 1,000 Monte Carlo draws per cell. |
-| Known weaknesses | 10 of 90 simulation bias cells fall outside Monte Carlo error; glmnet and scikit-learn stop differently; paper and code disagree in places (findings F2-F7). |
-| Headline metrics | Second stage matches all 45 published Italian coefficients to 1e-14 on the authors' residuals; fresh glmnet coefficients within 0.018 (scaled); simulation bias within Monte Carlo error in 80 of 90 cells. |
+| Key assumptions | Lasso nuisances on the archive's penalty grid, archive row-position handling of the missing 2020-21 quarters as the replication target, and 1,000 Monte Carlo draws per cell. |
+| Known weaknesses | 10 of 90 simulation bias cells fall outside Monte Carlo error. glmnet and scikit-learn stop differently. Paper and code disagree in places (findings F2-F7). |
+| Headline metrics | Second stage matches all 45 published Italian coefficients to 1e-14 on the authors' residuals. Fresh glmnet coefficients are within 0.018 (scaled). Simulation bias within Monte Carlo error in 80 of 90 cells. |
 | Cross-check | scikit-learn with the archive's settings reproduces all nine published GDP coefficients to 1.7e-13. See [Independent cross-check](#independent-cross-check). |
 
 ## Main result
