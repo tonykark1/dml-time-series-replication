@@ -1,7 +1,5 @@
 local_projection_dml <- function(dat,strict=FALSE) {
-  spec <- empirical_spec(); folds <- make_folds(nrow(dat$X),spec$K)
-  cal <- calibrate(dat$X,dat$y,dat$d,folds,spec$lambda,S=spec$S,intercept=TRUE)
-  fitting_folds <- folds
+  spec <- empirical_spec(); fitting_folds <- make_folds(nrow(dat$X),spec$K)
   if(strict) {
     # Protect the complete outcome windows [quarter(t),quarter(t)+H].
     for(k in seq_along(fitting_folds)) {
@@ -18,11 +16,14 @@ local_projection_dml <- function(dat,strict=FALSE) {
       fitting_folds[[k]]$tune_val <- val
       fitting_folds[[k]]$tune_train <- setdiff(aux,val)
     }
-    cal <- calibrate(dat$X,dat$y,dat$d,fitting_folds,spec$lambda,S=spec$S,intercept=TRUE)
   }
+  # Tune only on the final folds. Treatment and its penalty are fixed across horizons.
+  cal <- calibrate(dat$X,dat$y,dat$d,fitting_folds,spec$lambda,S=spec$S,intercept=TRUE)
+  treatment <- crossfit_target(dat$X,dat$d,fitting_folds,cal$lambda[,2],TRUE)
   cumulative <- rep(0,nrow(dat$X)); answers <- list(); residuals <- list()
   for(h in 0:spec$H) {
-    res <- crossfit_residuals(dat$X,dat$leads[,h+1L],dat$d,fitting_folds,cal$lambda,TRUE)
+    res <- list(y=crossfit_target(dat$X,dat$leads[,h+1L],fitting_folds,cal$lambda[,1],TRUE),
+                d=treatment)
     residuals[[h+1L]] <- res
     cumulative <- cumulative+res$y
     cumulative_res <- list(y=if(dat$code%in%c(2,3,5,7,9)) cumulative else res$y,d=res$d)

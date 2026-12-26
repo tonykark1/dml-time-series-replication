@@ -41,15 +41,18 @@ calibrate <- function(X,y,d,folds,lambda,metric="goldilocks",S=3L,intercept=FALS
   list(lambda=selected,profiles=do.call(rbind,profiles))
 }
 
-crossfit_residuals <- function(X,y,d,folds,penalties,intercept=FALSE) {
-  ry <- rd <- rep(NA_real_,nrow(X))
+crossfit_target <- function(X,target,folds,penalties,intercept=FALSE) {
+  residual <- rep(NA_real_,nrow(X))
   for (k in seq_along(folds)) {
     f <- folds[[k]]
-    py <- lapply(f$groups,function(g) lasso_predict(X,y,g,f$main,penalties[k,1],intercept)[,1])
-    pd <- lapply(f$groups,function(g) lasso_predict(X,d,g,f$main,penalties[k,2],intercept)[,1])
-    ry[f$main] <- y[f$main]-Reduce(`+`,py)/length(py)
-    rd[f$main] <- d[f$main]-Reduce(`+`,pd)/length(pd)
+    predictions <- lapply(f$groups,function(g)
+      lasso_predict(X,target,g,f$main,penalties[k],intercept)[,1])
+    residual[f$main] <- target[f$main]-Reduce(`+`,predictions)/length(predictions)
   }
-  list(y=ry,d=rd)
+  residual
 }
 
+crossfit_residuals <- function(X,y,d,folds,penalties,intercept=FALSE) {
+  list(y=crossfit_target(X,y,folds,penalties[,1],intercept),
+       d=crossfit_target(X,d,folds,penalties[,2],intercept))
+}

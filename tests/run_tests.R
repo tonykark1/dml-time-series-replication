@@ -46,6 +46,19 @@ check("Held-out labels cannot affect nuisance selection or prediction", {
   pred2 <- lasso_predict(dat$X,dat$y,f[[1]]$aux,f[[1]]$main,b$lambda[1,1])
   stopifnot(identical(a,b),identical(pred,pred2))
 })
+check("Odd-fold averaging preserves both targets and the unused tail", {
+  set.seed(10); X <- matrix(rnorm(102*3),102,3)
+  y <- X[,1]+rnorm(102); d <- X[,2]-X[,1]+rnorm(102)
+  fs <- make_folds(102,5); penalties <- cbind(seq(.01,.05,.01),seq(.5,.1,-.1))
+  z <- crossfit_residuals(X,y,d,fs,penalties,TRUE)
+  f <- fs[[3]]
+  for(j in 1:2) {
+    target <- list(y,d)[[j]]
+    pred <- function(i) lasso_predict(X,target,f$groups[[i]],f$main,penalties[3,j],TRUE)[,1]
+    expected <- target[f$main]-(pred(1)+pred(2))/2
+    stopifnot(identical(z[[j]][f$main],expected),all(is.na(z[[j]][101:102])))
+  }
+})
 check("PLR score moment and first derivatives vanish at orthogonal oracle", {
   set.seed(45); Q <- qr.Q(qr(cbind(1,matrix(rnorm(400*3),400,3))))
   x <- Q[,2]; v <- Q[,3]; e <- Q[,4]; d <- x+v; y <- .5*d+2*x+e

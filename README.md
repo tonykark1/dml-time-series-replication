@@ -2,7 +2,12 @@
 
 [![tests](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/tests.yml/badge.svg)](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/tests.yml) [![verify](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/verify.yml/badge.svg)](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/verify.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tonykark1/dml-time-series-replication/badges/coverage.json)](https://github.com/tonykark1/dml-time-series-replication/actions/workflows/tests.yml)
 
-This project implements and runs the main SVAR simulations and Italian macroprudential application in R. It is a numerical replication with documented discrepancies, not an exact replication. Start with [the discrepancy register](DISCREPANCIES.md), [the numerical checks](results/replication_check.csv) and the HTML report (`report.html`).
+**Can the published estimates be reproduced, and what happens when the method is applied to a much shorter sample?** [Reproduce both studies](REPRODUCTION.md) · [Check the saved results](scripts/check_studies.R)
+
+| Study | Finding | Evidence |
+| --- | --- | --- |
+| Italian replication and SVAR simulations | All 45 second-stage estimates match at numerical precision using archived residuals. The maximum scaled gap after fresh first-stage fits is about 0.01843. | [Residual replay](results/archive_residual_replay.csv) · [Discrepancies](DISCREPANCIES.md) |
+| [Greek bank capital application](https://github.com/tonykark1/greece-bank-capital-dml/tree/a7d314577f3dbdcfaf21e9f229ae1570d0814517) | A pre-treatment placebo of −0.35% and 83% coverage of nominal 95% intervals in the 40-observation simulation undermine causal interpretation. | [Estimates](https://github.com/tonykark1/greece-bank-capital-dml/blob/a7d314577f3dbdcfaf21e9f229ae1570d0814517/results/estimates.csv) · [Simulation](https://github.com/tonykark1/greece-bank-capital-dml/blob/a7d314577f3dbdcfaf21e9f229ae1570d0814517/results/simulation_summary.csv) |
 
 ## Model card
 
@@ -14,12 +19,12 @@ This project implements and runs the main SVAR simulations and Italian macroprud
 | Data | The authors' Zenodo replication package (Italian quarterly macro-financial panel) and simulated SVAR draws. |
 | Key assumptions | Lasso nuisances on the archive's penalty grid, archive row-position handling of the missing 2020-21 quarters as the replication target, and 1,000 Monte Carlo draws per cell. |
 | Known weaknesses | 10 of 90 simulation bias cells fall outside Monte Carlo error. glmnet and scikit-learn stop differently. Paper and code disagree in places (findings F2-F7). |
-| Headline metrics | Second stage matches all 45 published Italian coefficients to 1e-14 on the authors' residuals. Fresh glmnet coefficients are within 0.018 (scaled). Simulation bias within Monte Carlo error in 80 of 90 cells. |
+| Headline metrics | Second stage matches all 45 published Italian coefficients to 1e-14 on the authors' residuals. Maximum scaled coefficient gap after fresh glmnet fits is about 0.01843. Simulation bias within Monte Carlo error in 80 of 90 cells. |
 | Cross-check | scikit-learn with the archive's settings reproduces all nine published GDP coefficients to 1.7e-13. See [Independent cross-check](#independent-cross-check). |
 
 ## Main result
 
-Fed the authors' saved nuisance residuals, the R second stage (score, fold averaging and HAC variance) reproduces all 45 published Italian impulse-response coefficients and their 95% bounds to within 1e-14 (`results/archive_residual_replay.csv`). Re-estimating the first stage with glmnet instead of scikit-learn gives archive-compatible coefficients that differ from the published ones by at most 0.018 and by 0.002 at the median, in the paper's scaled units. For GDP the horizon-2 trough is -0.145 against the archive's -0.144. The remaining differences come from the two Lasso solvers' stopping rules. They are logged, together with the places where the paper and the official code disagree, in the 15-entry discrepancy register.
+Fed the authors' saved nuisance residuals, the R second stage (score, fold averaging and HAC variance) reproduces all 45 published Italian impulse-response coefficients and their 95% bounds to within 1e-14 in the saved error columns ([CSV rounding details](REPRODUCTION.md)). Re-estimating the first stage with glmnet instead of scikit-learn gives archive-compatible coefficients that differ from the published ones by approximately 0.01843 at the maximum and by 0.002 at the median, in the paper's scaled units. For GDP the horizon-2 trough is -0.145 against the archive's -0.144. The remaining differences come from the two Lasso solvers' stopping rules. They are logged, together with the places where the paper and the official code disagree, in the 15-entry discrepancy register.
 
 In the SVAR simulations, run with 1,000 draws per T/K cell against the paper's 10,000, absolute bias lies within its own 95% Monte Carlo error of the archive value in 80 of the 90 method/T/K cells and coverage does so in 85 of 90. Eight of the ten bias misses are at T=50 with K between 8 and 10, where the R estimates are roughly 3 to 4.5 percentage points more biased than the archive. The tolerance ignores Monte Carlo error in the reference values, so this comparison is descriptive rather than a formal test. The comparison file is checked against the saved draws by [`scripts/verify_snapshot.R`](scripts/verify_snapshot.R), which also runs in CI. The table shows the K=6 cells (the archive reports only RCF/RMSE at T=1000).
 
@@ -37,8 +42,6 @@ In the SVAR simulations, run with 1,000 draws per T/K cell against the paper's 1
 | 1000 | RCF / RMSE | 1.3 | 1.7 | 94.4 | 94.1 |
 
 The archive handles the missing 2020-21 quarters by row position. A calendar-aware, purged alternative is run alongside the archive-compatible estimates and changes the Italian estimates materially. It is a sensitivity analysis, not a replication target.
-
-The same estimator is applied to Greek data in the companion [Greek bank capital DML study](https://github.com/tonykark1/greece-bank-capital-dml).
 
 ![Simulation comparison with the official 10,000-draw summaries](figures/simulation_comparison.png)
 
@@ -75,7 +78,7 @@ Scope: an independent R replication of a published estimator and its Italian app
 | F4 | Paper vs code | For odd K, the paper pools the auxiliary sample, while the archive fits each side separately. | Medium | Mitigated. The archive default is used, with an `odd = "pooled"` option. | [DISCREPANCIES.md](DISCREPANCIES.md) |
 | F5 | Paper vs code | The paper states HAC bandwidth m = 1 for the simulations, while the archive code uses floor(n^0.25). | Medium | Mitigated. Both are reported. | [DISCREPANCIES.md](DISCREPANCIES.md) |
 | F6 | Simulation agreement | 10 of 90 bias cells fall outside Monte Carlo error, mostly at T = 50 with K from 8 to 10. The run uses 1,000 draws against the paper's 10,000. | Medium | Open, accepted. Reported per cell. | [Main result](#main-result) |
-| F7 | First stage | glmnet and scikit-learn Lasso stop differently, so fresh coefficients differ by up to 0.018. | Low | Open, accepted. On the authors' residuals the second stage matches to within 1e-14. | `results/archive_residual_replay.csv` |
+| F7 | First stage | glmnet and scikit-learn Lasso stop differently, so fresh coefficients differ by up to approximately 0.01843. | Low | Open, accepted. On the authors' residuals the second stage matches to within 1e-14. | `results/archive_residual_replay.csv` |
 | F8 | Documentation | The README described a forced Monte Carlo rerun switch that did not exist. | Low | Fixed. `DML_FORCE_MC` is implemented. | [`R/monte_carlo.R`](R/monte_carlo.R) |
 | F9 | First stage | F7 attributed the fresh-coefficient gap to the solvers' stopping rules. The GDP first stage was rerun with scikit-learn on the same folds and penalty grid to test this. | Info | Verified. With the archive's settings (default tol, max_iter = 100000) scikit-learn reproduces all nine published GDP coefficients to 1.7e-13. With a tight tolerance it lands within 0.0035 of glmnet instead. | `results/crosscheck_sklearn_gdp.csv` |
 
